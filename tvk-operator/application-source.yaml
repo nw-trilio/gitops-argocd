@@ -10,13 +10,14 @@ spec:
       chart: k8s-triliovault-operator
       targetRevision: 5.4.1   # pin; upgrade via PR
       helm:
-        ignoreMissingValueFiles: true
         valueFiles:
-          - $values/tvk-operator/values.yaml
           - $values/tvk-operator/values-source.yaml
     - repoURL: https://github.com/nw-trilio/gitops-argocd.git
       targetRevision: main
       ref: values
+    - repoURL: https://github.com/nw-trilio/gitops-argocd.git
+      targetRevision: main
+      path: tvk-operator/tvm   # the TrilioVaultManager (required)
   destination:
     name: source-cluster
     namespace: trilio-system
@@ -25,3 +26,6 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+    retry:
+      limit: 5   # the TVM waits for the operator's webhooks
+      backoff: { duration: 30s, factor: 2, maxDuration: 5m }

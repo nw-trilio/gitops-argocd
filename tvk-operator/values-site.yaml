@@ -1,0 +1,4 @@
+# Helm values for the TVK operator on the site cluster.
+# Check keys against `helm show values` for the pinned chart version.
+installTVK:
+  enabled: false   # the TVM is in tvk-operator/tvm/ (required), see the comment there

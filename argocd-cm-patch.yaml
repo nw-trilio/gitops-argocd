@@ -19,5 +19,33 @@ data:
     end
     return hs
 
+  # TVK License: Degraded unless TVK has activated it. Without this, an invalid key shows as Healthy.
+  resource.customizations.health.triliovault.trilio.io_License: |
+    hs = {status = "Progressing", message = "Waiting for license validation"}
+    if obj.status ~= nil and obj.status.status ~= nil then
+      if obj.status.status == "Active" then
+        hs.status = "Healthy"; hs.message = "License is active"
+      elseif obj.status.status == "Warning" then
+        hs.status = "Healthy"; hs.message = obj.status.message or "License warning"
+      else
+        hs.status = "Degraded"; hs.message = obj.status.message or obj.status.status
+      end
+    end
+    return hs
+
+  # TrilioVaultManager: the latest condition says whether the operator's TVK install or upgrade worked.
+  # Without this, a failed TVK install shows as Healthy.
+  resource.customizations.health.triliovault.trilio.io_TrilioVaultManager: |
+    hs = {status = "Progressing", message = "Waiting for TVK install"}
+    if obj.status ~= nil and obj.status.conditions ~= nil and #obj.status.conditions > 0 then
+      local c = obj.status.conditions[#obj.status.conditions]
+      if c.type == "Deployed" or c.type == "Updated" then
+        hs.status = "Healthy"; hs.message = "TVK " .. c.type
+      elseif c.type == "ReleaseFailed" or c.type == "Irreconcilable" then
+        hs.status = "Degraded"; hs.message = c.message or c.type
+      end
+    end
+    return hs
+
   # Deliberately NO health check for BackupPlan: it reports Unavailable
   # while a backup runs, which would mark the Application Degraded.

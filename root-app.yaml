@@ -1,0 +1,22 @@
+# App-of-apps: Argo CD manages every Application in this repo from git, so a change to an
+# Application (for example bumping the chart targetRevision) is applied and synced automatically.
+# Apply this once: kubectl -n argocd apply -f root-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tvk-gitops-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nw-trilio/gitops-argocd.git
+    targetRevision: main
+    path: .
+    directory:
+      recurse: true
+      include: '*/application*.yaml'   # only the Application manifests, not the resources they deploy
+  destination:
+    name: in-cluster   # the cluster Argo CD runs in, where Application objects live
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }   # never deletes a child Application on a bad commit

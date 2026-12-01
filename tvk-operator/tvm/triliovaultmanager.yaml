@@ -1,0 +1,19 @@
+# TrilioVaultManager (TVM): the TVK install. Required: the operator installs TVK only when a TVM exists.
+# Shared by both clusters (tvk-operator/application-{source,site}.yaml). If they ever need different
+# settings, split it per cluster or patch it with a Kustomize overlay.
+#
+# It lives here, not in the chart (installTVK.enabled: false in values-*.yaml). The chart creates the TVM
+# as a Helm pre-install hook, which Argo CD runs as a PreSync hook: every upgrade would delete and recreate
+# it, i.e. uninstall and reinstall TVK. As a normal resource it is kept, and the operator upgrades TVK in place.
+# Only use fields the pinned chart's CRD has: Argo CD's server-side apply rejects unknown fields.
+apiVersion: triliovault.trilio.io/v1
+kind: TrilioVaultManager
+metadata:
+  name: triliovault-manager
+  namespace: trilio-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"   # after the operator Deployment and its webhooks
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,SkipDryRunOnMissingResource=true
+spec:
+  applicationScope: Cluster
+  tvkInstanceName: tvk

@@ -25,7 +25,7 @@ metadata:
   name: tvk-license
   namespace: trilio-system   # same namespace as the TVK install (TrilioVaultManager)
   annotations:
-    argocd.argoproj.io/sync-wave: "0"   # before the Target
+    argocd.argoproj.io/sync-wave: "4"   # last: an invalid License (Degraded) then never blocks the Target or BackupPlans
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   secretRef:
